@@ -46,6 +46,7 @@ class PerclosCfg:
     window: float = 60.0
     threshold: float = 0.15
     min_observed: float = 20.0
+    closed_ratio: float = 0.3
 
 
 @dataclass

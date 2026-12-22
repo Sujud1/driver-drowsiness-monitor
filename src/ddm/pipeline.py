@@ -212,6 +212,8 @@ class FrameAnalyzer:
             if c.eyes.adaptive:
                 base = self.baseline.update(t, res.ear)
                 self.blink.set_thresholds(c.eyes.close_ratio * base, c.eyes.open_ratio * base)
+            else:
+                base = c.eyes.close_threshold / c.eyes.close_ratio
             res.ear_close_thr = self.blink.close_thr
             add(self.blink.update(t, res.ear))
             res.eyes_closed = self.blink.closed
@@ -223,7 +225,9 @@ class FrameAnalyzer:
                 res.yaw, res.pitch, res.roll = pose.yaw, pose.pitch, pose.roll
             res.looking_away = self._is_looking_away(pose) and self.calibrator.calibrated
             add(self.look_away.update(t, res.looking_away, abs(res.yaw) if pose else 0.0))
-            self.perclos.update(t, self.blink.closed)
+            # PERCLOS uses a stricter closure than blinks (P80-style: eyelid mostly shut), so narrowed
+            # eyes while talking or squinting do not add up to a drowsiness alarm.
+            self.perclos.update(t, None if math.isnan(res.ear) else res.ear < c.perclos.closed_ratio * base)
 
         res.calibrated = self.calibrator.calibrated
         res.perclos = self.perclos.value(t)

@@ -73,6 +73,21 @@ yawns is only covered by unit tests on synthetic landmarks.
   sometimes flips between about ±28° yaw, which creates false look-aways. The MediaPipe backend uses
   the head transform it estimates itself, and that stays near 0° on frontal faces.
 
+### Alarms on alert people
+
+Nobody in these clips is drowsy, so every DROWSY alarm here is a false alarm. With the default
+config, the 3.6 minutes of footage produce:
+
+- **One DROWSY alarm** (1.9 s, interview_baek at 38.5 s). The player looks down with lowered lids
+  for about 1.9 s, which reads as eyes closed for longer than `eyes_closed_seconds = 1.5`.
+- **DISTRACTED** only during the outros where no face is visible (by design: no face for 2 s or more).
+
+An earlier version counted every frame under the blink threshold towards PERCLOS. In that version
+the same talking, squinting interviewee reached PERCLOS 17–23% and stayed DROWSY for the last 25 s.
+PERCLOS now uses a stricter, P80-style closure (`perclos.closed_ratio = 0.3`: EAR below 30% of the
+open-eye value). That gives 6.6% for this interviewee, while the blinking and eye-rolling clips stay
+at 35% and 17%.
+
 ### Tuning disclosure
 
 The thresholds were tuned on these same clips (there is no held-out set). In particular, the
@@ -81,6 +96,7 @@ following were all chosen while looking at these results:
 - `eyes.combine = "max"`: both eyes must close, so one-eye squints are not counted.
 - `eyes.baseline_warmup = 1.0`.
 - `headpose.max_gap = 0.5`: the face is lost for 0.33 s mid-bow in interview_lee.
+- `perclos.closed_ratio = 0.3`.
 
 Expect lower numbers on new footage.
 

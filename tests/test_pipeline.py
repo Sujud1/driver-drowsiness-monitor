@@ -239,3 +239,18 @@ def test_face_lost_mid_turn_keeps_look_away():
     res = feed(fa, 20, t0=4.87)
     evs = [e for r in res for e in r.events if e.type == "look_away"]
     assert len(evs) == 1 and evs[0].duration == pytest.approx(0.83, abs=0.05)
+
+
+def test_perclos_counts_shut_eyes_not_narrowed_eyes():
+    # blink pattern: 0.4 s every second -> 40% of the time below the threshold
+    def pattern(low):
+        return lambda i: face68(ear=low if (i % 30) < 12 else 0.3)
+
+    fa, _ = make()
+    feed(fa, 60)  # learn the open-eye baseline (0.3)
+    res = feed(fa, 300, t0=2.0, pts_fn=pattern(0.18))  # narrowed (60% of baseline): talking, squinting
+    assert res[-1].perclos < 0.05
+    fa, _ = make()
+    feed(fa, 60)
+    res = feed(fa, 300, t0=2.0, pts_fn=pattern(0.05))  # shut
+    assert res[-1].perclos == pytest.approx(0.4 * 300 / 360, abs=0.05)

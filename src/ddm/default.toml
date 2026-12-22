@@ -33,6 +33,8 @@ max_blink = 0.5            # longer closures are "eyes_closed" events, not blink
 window = 60.0              # sliding window for PERCLOS
 threshold = 0.15           # DROWSY when PERCLOS >= this ...
 min_observed = 20.0        # ... but only after this many seconds of data
+closed_ratio = 0.3         # counted as closed when EAR < closed_ratio * open-eye EAR (eyelid ~80% shut,
+                           # as in P80 PERCLOS); stricter than the blink threshold
 
 [mouth]
 open_threshold = 0.5       # MAR above this = mouth wide open
