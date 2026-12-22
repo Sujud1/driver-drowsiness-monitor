@@ -50,3 +50,40 @@ def test_detector_and_landmarker_on_blank_image():
     # LBF always returns a shape for a given box, even without a face
     pts = LBFLandmarker()(img, Face((100, 60, 120, 120), 1.0))
     assert pts is None or pts.shape == (68, 2)
+
+
+def test_mp_to_68_mapping():
+    from ddm.landmarks import MP_TO_68, mp_to_68
+
+    assert len(MP_TO_68) == 68 and len(set(MP_TO_68)) == 68
+    assert all(0 <= i < 468 for i in MP_TO_68)
+    pts = np.arange(478 * 3, dtype=float).reshape(478, 3)
+    out = mp_to_68(pts)
+    assert out.shape == (68, 2)
+    assert tuple(out[36]) == tuple(pts[33, :2])  # outer corner of the image-left eye
+
+
+def test_crop_box():
+    from ddm.landmarks import crop_box
+
+    assert crop_box((100, 100, 100, 100), (480, 640), margin=1.6) == (70, 70, 230, 230)
+    x0, y0, x1, y1 = crop_box((600, 400, 100, 100), (480, 640))
+    assert x1 == 640 and y1 == 480 and x0 < 600
+
+
+def test_make_landmarker_unknown():
+    from ddm.landmarks import make_landmarker
+
+    with pytest.raises(ValueError):
+        make_landmarker("dlib")
+
+
+@requires_models
+def test_mediapipe_on_blank_image():
+    from ddm.landmarks import make_landmarker
+
+    lm = make_landmarker("mediapipe")
+    img = np.full((240, 320, 3), 128, np.uint8)
+    assert lm(img, Face((100, 60, 120, 120), 1.0)) is None
+    assert lm(img, Face((0, 0, 2, 2), 1.0)) is None  # crop too small
+    lm.close()

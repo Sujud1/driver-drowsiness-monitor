@@ -12,7 +12,8 @@ license = "MIT"
 authors = [{ name = "Sujud Alatrash" }]
 dependencies = [
   "numpy>=1.26",
-  "opencv-contrib-python-headless>=4.9",
+  "opencv-contrib-python>=4.9",
+  "mediapipe>=1.0",
   "matplotlib>=3.8",
   "jinja2>=3.1",
   "Pillow>=10.0",

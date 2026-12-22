@@ -1,6 +1,11 @@
-"""Lazy, quiet OpenCV import."""
+"""Lazy, quiet OpenCV import (and quiet MediaPipe / TFLite logging)."""
 
 from __future__ import annotations
+
+import os
+
+os.environ.setdefault("GLOG_minloglevel", "2")
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 
 def cv2():

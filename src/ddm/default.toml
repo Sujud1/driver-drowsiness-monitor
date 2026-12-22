@@ -1,0 +1,58 @@
+# driver-drowsiness-monitor — default configuration.
+# Copy this file (`ddm config > my.toml`), edit what you need and pass it with
+# `--config my.toml`. Keys you leave out keep these defaults. Times are seconds.
+
+[detector]
+score_threshold = 0.6      # YuNet face confidence
+max_side = 640             # frames are downscaled to this before detection (speed)
+
+[landmarks]
+backend = "mediapipe"      # "mediapipe" (default, accurate eyelids) or "lbf" (OpenCV Facemark LBF, faster)
+crop_margin = 1.6          # mediapipe: crop = this x the YuNet box, centred on it
+crop_size = 256            # mediapipe: crop is resized to at most this many px
+box_scale = 1.0            # lbf: YuNet box -> square LBF box (side = scale * max(w, h))
+box_shift_y = 0.0          # lbf: move the box down by this fraction of its side
+box_smoothing = 0.5        # EMA weight of the new face box (1 = no smoothing); reduces landmark jitter
+
+[eyes]
+smoothing_frames = 3       # median filter on EAR
+adaptive = true            # thresholds relative to the person's open-eye EAR (recommended)
+close_ratio = 0.75         # adaptive: closed when EAR < close_ratio * baseline
+open_ratio = 0.85          # adaptive: open again when EAR > open_ratio * baseline
+close_threshold = 0.20     # fixed thresholds (used when adaptive = false, and during warm-up)
+open_threshold = 0.23
+baseline_window = 30.0     # seconds of EAR history for the open-eye baseline
+baseline_percentile = 80.0
+min_blink = 0.04           # closures shorter than this are noise
+max_blink = 0.5            # longer closures are "eyes_closed" events, not blinks
+
+[perclos]
+window = 60.0              # sliding window for PERCLOS
+threshold = 0.15           # DROWSY when PERCLOS >= this ...
+min_observed = 20.0        # ... but only after this many seconds of data
+
+[mouth]
+open_threshold = 0.5       # MAR above this = mouth wide open
+close_threshold = 0.4
+min_yawn = 1.5             # wide open at least this long = yawn
+
+[headpose]
+calibrate_seconds = 3.0    # learn the neutral pose (0 = no calibration)
+yaw_limit = 30.0           # |yaw| beyond this = looking away
+pitch_down_limit = 20.0    # pitch below -this = looking down
+pitch_up_limit = 25.0      # pitch above this = looking up
+min_event = 0.5            # look-away / no-face shorter than this is not logged as an event
+
+[state]
+eyes_closed_seconds = 1.5  # DROWSY: eyes closed continuously this long
+yawn_count = 3             # DROWSY: this many yawns ...
+yawn_window = 120.0        # ... within this window
+look_away_seconds = 2.0    # DISTRACTED: looking away this long
+no_face_seconds = 2.0      # DISTRACTED: no face this long
+recover_seconds = 1.5      # condition must be gone this long before returning to a calmer state
+
+[alert]
+enabled = true
+frequency = 880            # Hz, plain sine/beep tone
+duration_ms = 300
+cooldown = 2.0             # seconds between beeps while the alarm state lasts

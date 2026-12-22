@@ -7,7 +7,7 @@ with a webcam or a video file.
 
 ## Install (development)
 
-Use a fresh virtual environment: `opencv-contrib-python-headless` must be the only
+Use a fresh virtual environment: `opencv-contrib-python` must be the only
 OpenCV package installed (it conflicts with `opencv-python` / `opencv-python-headless`).
 
 ```bash
