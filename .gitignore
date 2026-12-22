@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Outputs and caches
+out/
+.cache/
+models/*.onnx
+models/*.yaml
+
+# Privacy guard: never commit camera recordings or video files.
+recordings/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.m4v
+*.wmv
+*.ogv
+eval/clips/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
