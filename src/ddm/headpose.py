@@ -106,8 +106,9 @@ class HeadPoseEstimator:
 class PoseCalibrator:
     """Learns the neutral head pose over the first ``duration`` seconds with a face.
 
-    Until calibrated, poses are passed through unchanged (offset 0). The
-    neutral pose is the median, which ignores short glances during calibration.
+    The neutral pose is the median, which ignores short glances during
+    calibration. While calibrating, the running median so far is subtracted,
+    so the output has no jump when calibration ends.
     """
 
     def __init__(self, duration: float = 3.0, enabled: bool = True):
@@ -127,8 +128,9 @@ class PoseCalibrator:
             if self._t0 is None:
                 self._t0 = t
             self._samples.append((pose.yaw, pose.pitch))
+            arr = np.array(self._samples)
+            running = (float(np.median(arr[:, 0])), float(np.median(arr[:, 1])))
             if t - self._t0 >= self.duration:
-                arr = np.array(self._samples)
-                self.offset = (float(np.median(arr[:, 0])), float(np.median(arr[:, 1])))
-            return pose
+                self.offset = running
+            return Pose(pose.yaw - running[0], pose.pitch - running[1], pose.roll)
         return Pose(pose.yaw - self.offset[0], pose.pitch - self.offset[1], pose.roll)

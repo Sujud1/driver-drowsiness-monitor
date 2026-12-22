@@ -54,7 +54,8 @@ def test_tracking_across_frames():
 
 def test_calibrator_removes_offset():
     cal = PoseCalibrator(duration=1.0)
-    for i in range(15):
+    assert cal.update(0.0, Pose(12.0, -8.0, 1.0)).yaw == pytest.approx(0.0)  # running median during calibration
+    for i in range(1, 15):
         out = cal.update(i * 0.1, Pose(12.0, -8.0, 1.0))
     assert cal.calibrated and cal.offset == pytest.approx((12.0, -8.0))
     assert out.yaw == pytest.approx(0.0)

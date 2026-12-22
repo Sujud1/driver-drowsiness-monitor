@@ -25,7 +25,7 @@ def test_overlay_draws_banner_in_state_colour():
 def test_overlay_no_face():
     img = np.full((240, 320, 3), 50, np.uint8)
     draw_overlay(img, FrameResult(t=0.0, face=False))
-    assert tuple(img[3, 300]) == (80, 175, 76)  # green ALERT banner
+    assert tuple(img[3, 300]) == (35, 172, 10)  # green ALERT banner
 
 
 def test_metric_lines():

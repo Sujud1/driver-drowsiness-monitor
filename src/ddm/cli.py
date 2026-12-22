@@ -15,6 +15,54 @@ def cmd_config(args) -> int:
     return 0
 
 
+def _cfg(args):
+    cfg = load_config(args.config)
+    if getattr(args, "landmarks", None):
+        cfg.landmarks.backend = args.landmarks
+    return cfg
+
+
+def cmd_run(args) -> int:
+    """Offline analysis of a video file."""
+    from .offline import run_offline
+
+    cfg = _cfg(args)
+    last = [-1.0]
+
+    def progress(idx, t):
+        if not args.quiet and t - last[0] >= 5.0:
+            last[0] = t
+            print(f"\r  {t:6.1f} s analysed", end="", file=sys.stderr, flush=True)
+
+    res = run_offline(args.video, args.out, cfg, every=args.every, annotated=args.annotated,
+                      report=not args.no_report, max_seconds=args.max_seconds, progress=progress)
+    if not args.quiet:
+        print(file=sys.stderr)
+    m = res.meta
+    counts = {}
+    for e in res.events:
+        counts[e.type] = counts.get(e.type, 0) + 1
+    print(f"{m['video']}: {m['frames']} frames, {m['duration']:.1f} s, {m['processing_fps']:.1f} FPS processing")
+    print("events: " + (", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "none"))
+    print(f"wrote {args.out}/frames.csv, events.csv" + ("" if args.no_report else ", report.html")
+          + (", annotated.mp4" if args.annotated else ""))
+    return 0
+
+
+def cmd_report(args) -> int:
+    """Rebuild report.html from an existing frames.csv / events.csv."""
+    from pathlib import Path
+
+    from .offline import read_events_csv, read_frames_csv
+    from .report import build_report
+
+    d = Path(args.dir)
+    out = build_report(read_frames_csv(d / "frames.csv"), read_events_csv(d / "events.csv"),
+                       {"video": d.name}, d / "report.html")
+    print(f"wrote {out}")
+    return 0
+
+
 def cmd_live(args) -> int:
     """Webcam monitor. Frames are only displayed, never written to disk."""
     from ._cv import cv2 as _cv2
@@ -23,7 +71,7 @@ def cmd_live(args) -> int:
     from .pipeline import FrameAnalyzer
 
     cv2 = _cv2()
-    cfg = load_config(args.config)
+    cfg = _cfg(args)
     if args.no_beep:
         cfg.alert.enabled = False
     cap = cv2.VideoCapture(args.camera)
@@ -73,7 +121,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--height", type=int, default=480)
     s.add_argument("--mirror", action="store_true", help="flip the image horizontally")
     s.add_argument("--no-beep", action="store_true", help="disable the audible alert")
+    s.add_argument("--landmarks", choices=["mediapipe", "lbf"], help="landmark backend (default from config)")
     s.set_defaults(func=cmd_live)
+
+    s = sub.add_parser("run", help="analyse a video file -> frames.csv, events.csv, report.html")
+    s.add_argument("video", help="input video file")
+    s.add_argument("-o", "--out", default="out/run", help="output folder (default out/run)")
+    s.add_argument("--config", help="TOML file overriding the defaults")
+    s.add_argument("--landmarks", choices=["mediapipe", "lbf"], help="landmark backend (default from config)")
+    s.add_argument("--every", type=int, default=1, help="process every n-th frame (default 1)")
+    s.add_argument("--max-seconds", type=float, default=None, help="stop after this much video time")
+    s.add_argument("--annotated", action="store_true", help="also write annotated.mp4 with the overlay")
+    s.add_argument("--no-report", action="store_true", help="skip report.html")
+    s.add_argument("-q", "--quiet", action="store_true")
+    s.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("report", help="rebuild report.html from frames.csv + events.csv in a folder")
+    s.add_argument("dir", help="folder written by `ddm run`")
+    s.set_defaults(func=cmd_report)
     return p
 
 

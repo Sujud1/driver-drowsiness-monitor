@@ -9,11 +9,11 @@ from .landmarks import INNER_MOUTH, LEFT_EYE, RIGHT_EYE
 from .pipeline import FrameResult
 from .state import DriverState
 
-# BGR
+# BGR versions of the report's status colours (good / serious / critical)
 COLORS = {
-    DriverState.ALERT: (80, 175, 76),
-    DriverState.DISTRACTED: (0, 152, 255),
-    DriverState.DROWSY: (54, 67, 244),
+    DriverState.ALERT: (35, 172, 10),
+    DriverState.DISTRACTED: (89, 138, 241),
+    DriverState.DROWSY: (61, 60, 220),
 }
 WHITE, GREY, CYAN = (255, 255, 255), (170, 170, 170), (230, 216, 0)
 
