@@ -107,7 +107,8 @@ OpenCV 5.1, MediaPipe 1.5. The clip is `va_et_vient` (1280×720), 300 frames aft
 "Resolution" is the frame size given to the pipeline; YuNet itself always runs at ≤ 640 px.
 
 This U-series CPU boosts and throttles, so timings vary by about ±30% between runs. The table gives
-the range over 4 runs.
+the range over 4 runs per backend. One more LBF run was dropped because another job was still
+using the CPU (70 ms per frame).
 
 | landmarks | resolution | total ms / frame | FPS |
 |---|---|---:|---:|

@@ -93,7 +93,8 @@ def timeline_png(rows: list[dict], dpi: int = 110) -> bytes:
                                           ("pitch", _col(rows, "pitch"), SERIES_2, "-")], []),
         ("PERCLOS", [("PERCLOS", _col(rows, "perclos") * 100, SERIES_1, "-")], []),
     ]
-    for ax, (title, series, refs) in zip(axes, panels):
+    state_handles = [Patch(color=STATE_COLORS[s], alpha=0.35, label=s) for s in ("DISTRACTED", "DROWSY")]
+    for i, (ax, (title, series, refs)) in enumerate(zip(axes, panels)):
         _state_bands(ax, t, states)
         for name, y, c, ls in series:
             ax.plot(t, y, color=c, lw=1.6, ls=ls, label=name)
@@ -106,17 +107,21 @@ def timeline_png(rows: list[dict], dpi: int = 110) -> bytes:
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color(GRID)
-        if len(series) + len(refs) > 1:
-            ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), fontsize=8, frameon=False, ncol=3,
-                      borderaxespad=0.6, handlelength=1.6)
-            ax.set_title(title, loc="right", fontsize=10, color=TEXT, pad=4)
-            ax.set_title("", loc="left")
+        handles = ax.get_legend_handles_labels()[0] if len(series) + len(refs) > 1 else []
+        if i == 0:
+            handles = handles + state_handles  # state bands are explained once, on the first panel
+        if handles:
+            ax.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.0, 1.0), fontsize=8, frameon=False,
+                      ncol=len(handles), borderaxespad=0.2, handlelength=1.6)
+    # landmarks on a face in profile can give huge EAR / MAR spikes; keep the normal range readable
+    ear, mar = _col(rows, "ear"), _col(rows, "mar")
+    if np.isfinite(ear).any():
+        axes[0].set_ylim(0, max(0.45, 2.0 * float(np.nanmedian(ear))))
+    if np.isfinite(mar).any():
+        axes[1].set_ylim(0, max(1.2, 1.2 * float(np.nanpercentile(mar, 97))))
     axes[3].set_ylabel("%", color=TEXT_2, fontsize=8)
     axes[-1].set_xlabel("time (s)", color=TEXT_2, fontsize=9)
-    handles = [Patch(color=STATE_COLORS[s], alpha=0.35, label=s) for s in ("DISTRACTED", "DROWSY")]
-    fig.legend(handles=handles, loc="upper right", ncol=2, frameon=False, fontsize=9, title="State bands",
-               title_fontsize=9)
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.tight_layout()
     buf = io.BytesIO()
     fig.savefig(buf, format="png", facecolor="white")
     plt.close(fig)
