@@ -1,0 +1,18 @@
+{
+ "clip": "interview_lee",
+ "file": "interview_lee.webm",
+ "duration": 45.1,
+ "events": [
+  {
+   "type": "look_away",
+   "start": 40.75,
+   "end": 41.45
+  }
+ ],
+ "negative_types": [
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, on face crops every 0.5 s plus every 0.1 s around head movements (crops placed from YuNet boxes - independent of the landmark models under test)",
+ "notes": "Post-match interview, frontal and talking (hard negative for yawns and look-away). A bow at the end (40.75-41.45 s) is a strong look-down. Outro without a face from 41.7 s. Blinks not labelled (not scored on this clip)."
+}

@@ -1,0 +1,95 @@
+{
+ "note": "Openly licensed evaluation clips. Not stored in the repo: run `python scripts/fetch_eval_clips.py`. Sources and licenses: SOURCES.md.",
+ "clips": [
+  {
+   "id": "blinking",
+   "file": "blinking.webm",
+   "title": "File:20140529 - Blinking.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/20140529_-_Blinking.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Blinking.webm",
+   "sha256": "d3c9945f617f24091bc900d87042d5ee26283fe8df1bfacaa95375efa9ebf50b",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "rolling_eyes",
+   "file": "rolling_eyes.webm",
+   "title": "File:20140529 - Rolling eyes.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/20140529_-_Rolling_eyes.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Rolling_eyes.webm",
+   "sha256": "3d045b2527c98b42a9763e6735263898da8b68389065e919814153123f21c4be",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "va_et_vient",
+   "file": "va_et_vient.webm",
+   "title": "File:20140529 - Va et vient.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/20140529_-_Va_et_vient.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Va_et_vient.webm",
+   "sha256": "aa40c07c138896d95ae39180121205d82ae92e1d89a773a6a87d1728bd0b7bc0",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "smiling",
+   "file": "smiling.webm",
+   "title": "File:20140529 - Smiling.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/20140529_-_Smiling.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Smiling.webm",
+   "sha256": "c7d89664aa3a68aac641160633c0e99e9f53e28eb463cbfa3c939f2b1f765cf7",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "surprised",
+   "file": "surprised.webm",
+   "title": "File:20140529 - Surprised.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/20140529_-_Surprised.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Surprised.webm",
+   "sha256": "c6d83be56d75b94bbd8e6b6a447293f9d1b87f673a652381ecfe2affcd0635b9",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "badly_surprised",
+   "file": "badly_surprised.webm",
+   "title": "File:20140529 - Badly surprised.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/20140529_-_Badly_surprised.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Badly_surprised.webm",
+   "sha256": "a3d916eab69a2e0c2920353c4a521f1519431c152453863340c2ee5e85a7a9b3",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "frowning",
+   "file": "frowning.webm",
+   "title": "File:20140529 - Frowning.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/20140529_-_Frowning.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:20140529_-_Frowning.webm",
+   "sha256": "b2424ddb88f5a7f25f2f304614d2cfd9c411f330b30a86459e25c040b188084c",
+   "license": "CC BY-SA 3.0",
+   "author": "Clément Bucco-Lechat (Pleclown)"
+  },
+  {
+   "id": "interview_baek",
+   "file": "interview_baek.webm",
+   "title": "File:(피치캠) 만점 활약 백상훈의 승리 소감! 서울 1-0 포항 (2021.7.24).webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/%28%ED%94%BC%EC%B9%98%EC%BA%A0%29_%EB%A7%8C%EC%A0%90_%ED%99%9C%EC%95%BD_%EB%B0%B1%EC%83%81%ED%9B%88%EC%9D%98_%EC%8A%B9%EB%A6%AC_%EC%86%8C%EA%B0%90%21_%EC%84%9C%EC%9A%B8_1-0_%ED%8F%AC%ED%95%AD_%282021.7.24%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:(%ED%94%BC%EC%B9%98%EC%BA%A0)_%EB%A7%8C%EC%A0%90_%ED%99%9C%EC%95%BD_%EB%B0%B1%EC%83%81%ED%9B%88%EC%9D%98_%EC%8A%B9%EB%A6%AC_%EC%86%8C%EA%B0%90!_%EC%84%9C%EC%9A%B8_1-0_%ED%8F%AC%ED%95%AD_(2021.7.24).webm",
+   "sha256": "2f5e2f550558f5090f8310c2b7cd7763874d1a6a7883ec4cd7c5d9294debd858",
+   "license": "CC BY 3.0",
+   "author": "FC SEOUL (via YouTube, uploaded to Commons by User:Explicit)"
+  },
+  {
+   "id": "interview_lee",
+   "file": "interview_lee.webm",
+   "title": "File:(피치캠) 무실점 활약 이한범의 경기 소감 서울 0-0 울산 (2021.7.31).webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/%28%ED%94%BC%EC%B9%98%EC%BA%A0%29_%EB%AC%B4%EC%8B%A4%EC%A0%90_%ED%99%9C%EC%95%BD_%EC%9D%B4%ED%95%9C%EB%B2%94%EC%9D%98_%EA%B2%BD%EA%B8%B0_%EC%86%8C%EA%B0%90_%EC%84%9C%EC%9A%B8_0-0_%EC%9A%B8%EC%82%B0_%282021.7.31%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:(%ED%94%BC%EC%B9%98%EC%BA%A0)_%EB%AC%B4%EC%8B%A4%EC%A0%90_%ED%99%9C%EC%95%BD_%EC%9D%B4%ED%95%9C%EB%B2%94%EC%9D%98_%EA%B2%BD%EA%B8%B0_%EC%86%8C%EA%B0%90_%EC%84%9C%EC%9A%B8_0-0_%EC%9A%B8%EC%82%B0_(2021.7.31).webm",
+   "sha256": "36dcdbc74ac270e571e864c11b30f62199bc544e6e03b9408aa6bf038c8e378d",
+   "license": "CC BY 3.0",
+   "author": "FC SEOUL (via YouTube, uploaded to Commons by User:Explicit)"
+  }
+ ]
+}

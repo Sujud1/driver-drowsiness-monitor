@@ -1,0 +1,23 @@
+{
+ "clip": "interview_baek",
+ "file": "interview_baek.webm",
+ "duration": 45.1,
+ "events": [
+  {
+   "type": "look_away",
+   "start": 33.0,
+   "end": 33.85
+  },
+  {
+   "type": "ignore",
+   "start": 37.0,
+   "end": 38.2
+  }
+ ],
+ "negative_types": [
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, on face crops every 0.5 s plus every 0.1 s around head movements (crops placed from YuNet boxes - independent of the landmark models under test)",
+ "notes": "Post-match interview, frontal, talking almost all the time (hard negative for yawns). One clear head turn to the side (~60 deg) at 33.0-33.85 s. Head tilted down with eyes down at 37.0-38.2 s: ambiguous vs the 20 deg pitch limit, ignored. Outro without a face from 42 s. Blinks not labelled (not scored on this clip)."
+}

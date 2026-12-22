@@ -1,0 +1,19 @@
+{
+ "clip": "surprised",
+ "file": "surprised.webm",
+ "duration": 3.03,
+ "events": [
+  {
+   "type": "blink",
+   "start": 2.63,
+   "end": 2.76
+  }
+ ],
+ "negative_types": [
+  "eyes_closed",
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, frame-by-frame (every 2nd/3rd frame) on eye crops placed from YuNet keypoints - independent of the landmark models under test",
+ "notes": "Eyes wide open (raised brows) then one blink."
+}

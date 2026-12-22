@@ -73,6 +73,14 @@ def test_closed_for_and_flush():
     assert det.closed_for(t_end) == 0.0
 
 
+def test_flush_short_closure_is_blink():
+    det = BlinkDetector()
+    run(det, [0.3] * 5 + [0.05] * 6)
+    ev = det.flush(11 / 30)
+    assert ev and ev.type == "blink" and det.blinks == 1
+    assert det.flush(1.0) is None
+
+
 def test_too_short_closure_ignored():
     det = BlinkDetector(min_blink=0.1)
     assert run(det, [0.3] * 5 + [0.1] * 2 + [0.3] * 5) == []

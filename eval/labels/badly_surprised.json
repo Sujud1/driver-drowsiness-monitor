@@ -1,0 +1,19 @@
+{
+ "clip": "badly_surprised",
+ "file": "badly_surprised.webm",
+ "duration": 3.37,
+ "events": [
+  {
+   "type": "blink",
+   "start": 2.85,
+   "end": 2.97
+  }
+ ],
+ "negative_types": [
+  "eyes_closed",
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, frame-by-frame (every 2nd/3rd frame) on eye crops placed from YuNet keypoints - independent of the landmark models under test",
+ "notes": "One eye squinted shut for ~2 s (0.85-2.85 s) while the other stays open: NOT an eye closure (hard negative). Then one blink with both eyes."
+}

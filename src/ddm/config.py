@@ -28,6 +28,7 @@ class LandmarksCfg:
 @dataclass
 class EyesCfg:
     smoothing_frames: int = 3
+    combine: str = "max"
     adaptive: bool = True
     close_ratio: float = 0.75
     open_ratio: float = 0.85
@@ -35,6 +36,7 @@ class EyesCfg:
     open_threshold: float = 0.23
     baseline_window: float = 30.0
     baseline_percentile: float = 80.0
+    baseline_warmup: float = 1.0
     min_blink: float = 0.04
     max_blink: float = 0.5
 
@@ -55,11 +57,13 @@ class MouthCfg:
 
 @dataclass
 class HeadPoseCfg:
+    method: str = "auto"
     calibrate_seconds: float = 3.0
     yaw_limit: float = 30.0
     pitch_down_limit: float = 20.0
     pitch_up_limit: float = 25.0
     min_event: float = 0.5
+    max_gap: float = 0.5
 
 
 @dataclass

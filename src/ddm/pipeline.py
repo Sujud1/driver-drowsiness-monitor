@@ -32,8 +32,10 @@ class FrameResult:
     face: bool
     box: tuple[float, float, float, float] | None = None
     landmarks: np.ndarray | None = None
-    ear: float = NAN            # smoothed mean EAR
+    ear: float = NAN            # smoothed EAR used for closure (both eyes combined, see eyes.combine)
     ear_raw: float = NAN
+    ear_right: float = NAN      # per-eye EAR (image-left eye = subject's right)
+    ear_left: float = NAN
     ear_close_thr: float = NAN  # current (adaptive) closed threshold
     eyes_closed: bool = False
     mar: float = NAN
@@ -52,29 +54,46 @@ class FrameResult:
 
 
 class IntervalTracker:
-    """Tracks how long a boolean condition has held and logs it as events."""
+    """Tracks how long a boolean condition has held and logs it as events.
 
-    def __init__(self, name: str, min_event: float = 0.5):
-        self.name, self.min_event = name, min_event
+    ``active`` may be ``None`` (unknown, e.g. the face was lost mid-turn): that
+    neither extends nor ends the interval. The interval ends once the
+    condition has been false/unknown for more than ``max_gap`` seconds; its end
+    time is the last time it was active.
+    """
+
+    def __init__(self, name: str, min_event: float = 0.5, max_gap: float = 0.0):
+        self.name, self.min_event, self.max_gap = name, min_event, max_gap
         self._start: float | None = None
+        self._last = 0.0
         self._peak = 0.0
 
     def active_for(self, t: float) -> float:
-        return t - self._start if self._start is not None else 0.0
+        if self._start is None or t - self._last > self.max_gap:
+            return 0.0
+        return t - self._start
 
-    def update(self, t: float, active: bool, value: float = 0.0) -> Event | None:
+    def update(self, t: float, active: bool | None, value: float = 0.0) -> Event | None:
         if active:
+            if self._start is not None and t - self._last > self.max_gap:
+                ev = self._end()
+                self._start, self._last, self._peak = t, t, value
+                return ev
             if self._start is None:
                 self._start, self._peak = t, value
+            self._last = t
             self._peak = max(self._peak, value)
             return None
-        return self.flush(t)
+        if self._start is not None and t - self._last > self.max_gap:
+            return self._end()
+        return None
+
+    def _end(self) -> Event | None:
+        start, self._start = self._start, None
+        return Event(self.name, start, self._last, self._peak) if self._last - start >= self.min_event else None
 
     def flush(self, t: float) -> Event | None:
-        if self._start is None:
-            return None
-        start, self._start = self._start, None
-        return Event(self.name, start, t, self._peak) if t - start >= self.min_event else None
+        return self._end() if self._start is not None else None
 
 
 def _iou(a, b) -> float:
@@ -94,14 +113,18 @@ class FrameAnalyzer:
         self._landmarker = landmarker
         self.pose_estimator = pose_estimator or HeadPoseEstimator()
         c = self.cfg
-        self.baseline = EarBaseline(c.eyes.baseline_window, c.eyes.baseline_percentile,
+        if c.eyes.combine not in ("max", "mean"):
+            raise ValueError(f"eyes.combine must be 'max' or 'mean', not {c.eyes.combine!r}")
+        self.baseline = EarBaseline(c.eyes.baseline_window, c.eyes.baseline_percentile, c.eyes.baseline_warmup,
                                     default=c.eyes.close_threshold / c.eyes.close_ratio)
         self.blink = BlinkDetector(c.eyes.close_threshold, c.eyes.open_threshold, c.eyes.min_blink, c.eyes.max_blink)
         self.perclos = Perclos(c.perclos.window)
         self.yawn = YawnDetector(c.mouth.open_threshold, c.mouth.close_threshold, c.mouth.min_yawn)
         self.calibrator = PoseCalibrator(c.headpose.calibrate_seconds, enabled=c.headpose.calibrate_seconds > 0)
-        self.look_away = IntervalTracker("look_away", c.headpose.min_event)
-        self.no_face = IntervalTracker("no_face", c.headpose.min_event)
+        if c.headpose.method not in ("auto", "pnp"):
+            raise ValueError(f"headpose.method must be 'auto' or 'pnp', not {c.headpose.method!r}")
+        self.look_away = IntervalTracker("look_away", c.headpose.min_event, c.headpose.max_gap)
+        self.no_face = IntervalTracker("no_face", c.headpose.min_event, c.headpose.max_gap)
         self.sm = DriverStateMachine(c.state, c.perclos)
         self._ears: deque[float] = deque(maxlen=max(1, c.eyes.smoothing_frames))
         self._box: tuple[float, float, float, float] | None = None
@@ -138,19 +161,26 @@ class FrameAnalyzer:
         t0 = time.perf_counter()
         face = largest_face(self.detector(frame))
         t1 = time.perf_counter()
-        pts, box = None, None
+        pts, box, pose = None, None, None
         if face is not None:
             box = self._smooth_box(face.box)
             pts = self.landmarker(frame, Face(box, face.score, face.kps))
+            if pts is not None and self.cfg.headpose.method == "auto":
+                pose = getattr(self.landmarker, "last_pose", None)
         t2 = time.perf_counter()
-        res = self.process_landmarks(t, pts, frame.shape, box)
+        res = self.process_landmarks(t, pts, frame.shape, box, pose=pose)
         t3 = time.perf_counter()
         res.timings = {"detect": (t1 - t0) * 1e3, "landmarks": (t2 - t1) * 1e3, "logic": (t3 - t2) * 1e3}
         return res
 
     def process_landmarks(self, t: float, pts: np.ndarray | None, img_shape: tuple[int, ...],
-                          box: tuple[float, float, float, float] | None = None) -> FrameResult:
-        """Logic part: update all detectors and the state machine from landmarks (or None)."""
+                          box: tuple[float, float, float, float] | None = None,
+                          pose: Pose | None = None) -> FrameResult:
+        """Logic part: update all detectors and the state machine from landmarks (or None).
+
+        ``pose`` is a head pose already provided by the landmark model; if None
+        it is estimated from the landmarks with the pose estimator (solvePnP).
+        """
         c = self.cfg
         res = FrameResult(t=t, face=pts is not None, box=box, landmarks=pts)
         events: list[Event] = []
@@ -164,7 +194,7 @@ class FrameAnalyzer:
             self.pose_estimator_reset()
             add(self.blink.update(t, NAN))
             add(self.yawn.update(t, NAN))
-            add(self.look_away.flush(t))
+            add(self.look_away.update(t, None))  # unknown: a face lost mid-turn does not end the look-away
             add(self.no_face.update(t, True))
             self.perclos.update(t, None)
             if self._last_face_t is None:
@@ -173,7 +203,8 @@ class FrameAnalyzer:
         else:
             self._last_face_t = None
             add(self.no_face.update(t, False))
-            ear, _, _ = ear_from_landmarks(pts)
+            mean, res.ear_right, res.ear_left = ear_from_landmarks(pts)
+            ear = max(res.ear_right, res.ear_left) if c.eyes.combine == "max" else mean
             res.ear_raw = ear
             if not math.isnan(ear):
                 self._ears.append(ear)
@@ -186,7 +217,8 @@ class FrameAnalyzer:
             res.eyes_closed = self.blink.closed
             res.mar = mouth_aspect_ratio(pts)
             add(self.yawn.update(t, res.mar))
-            pose = self.calibrator.update(t, self.pose_estimator(pts, img_shape))
+            raw = pose if pose is not None else self.pose_estimator(pts, img_shape)
+            pose = self.calibrator.update(t, raw)
             if pose is not None:
                 res.yaw, res.pitch, res.roll = pose.yaw, pose.pitch, pose.roll
             res.looking_away = self._is_looking_away(pose) and self.calibrator.calibrated

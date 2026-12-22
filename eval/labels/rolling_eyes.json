@@ -1,0 +1,38 @@
+{
+ "clip": "rolling_eyes",
+ "file": "rolling_eyes.webm",
+ "duration": 7.6,
+ "events": [
+  {
+   "type": "ignore",
+   "start": 1.18,
+   "end": 1.55
+  },
+  {
+   "type": "ignore",
+   "start": 2.78,
+   "end": 3.15
+  },
+  {
+   "type": "ignore",
+   "start": 4.45,
+   "end": 4.9
+  },
+  {
+   "type": "eyes_closed",
+   "start": 6.42,
+   "end": 7.3
+  },
+  {
+   "type": "blink",
+   "start": 7.38,
+   "end": 7.5
+  }
+ ],
+ "negative_types": [
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, frame-by-frame (every 2nd/3rd frame) on eye crops placed from YuNet keypoints - independent of the landmark models under test",
+ "notes": "Eyes roll up/sideways/down with the head still. Three stretches with the gaze down behind lowered lids are marked ignore (ambiguous). One real long closure (0.9 s) and a blink."
+}

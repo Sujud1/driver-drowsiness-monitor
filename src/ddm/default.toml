@@ -16,6 +16,8 @@ box_smoothing = 0.5        # EMA weight of the new face box (1 = no smoothing); 
 
 [eyes]
 smoothing_frames = 3       # median filter on EAR
+combine = "max"            # how both eyes' EAR are combined: "max" = both eyes must close
+                           # (a one-eye squint or wink is not a closure), "mean" = average
 adaptive = true            # thresholds relative to the person's open-eye EAR (recommended)
 close_ratio = 0.75         # adaptive: closed when EAR < close_ratio * baseline
 open_ratio = 0.85          # adaptive: open again when EAR > open_ratio * baseline
@@ -23,6 +25,7 @@ close_threshold = 0.20     # fixed thresholds (used when adaptive = false, and d
 open_threshold = 0.23
 baseline_window = 30.0     # seconds of EAR history for the open-eye baseline
 baseline_percentile = 80.0
+baseline_warmup = 1.0      # seconds of data before the adaptive baseline is trusted
 min_blink = 0.04           # closures shorter than this are noise
 max_blink = 0.5            # longer closures are "eyes_closed" events, not blinks
 
@@ -37,11 +40,14 @@ close_threshold = 0.4
 min_yawn = 1.5             # wide open at least this long = yawn
 
 [headpose]
+method = "auto"            # "auto": MediaPipe's own head pose with the mediapipe backend, solvePnP otherwise;
+                           # "pnp": always solvePnP on 6 landmarks
 calibrate_seconds = 3.0    # learn the neutral pose (0 = no calibration)
 yaw_limit = 30.0           # |yaw| beyond this = looking away
 pitch_down_limit = 20.0    # pitch below -this = looking down
 pitch_up_limit = 25.0      # pitch above this = looking up
 min_event = 0.5            # look-away / no-face shorter than this is not logged as an event
+max_gap = 0.5              # gaps up to this long (or frames where the face is lost) do not end a look-away
 
 [state]
 eyes_closed_seconds = 1.5  # DROWSY: eyes closed continuously this long

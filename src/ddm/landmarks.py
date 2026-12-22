@@ -121,7 +121,8 @@ class MediaPipeLandmarker:
     on the whole frame and keeps YuNet as the single face detector.
     """
 
-    def __init__(self, model_path: str | Path | None = None, margin: float = 1.6, crop_size: int = 256):
+    def __init__(self, model_path: str | Path | None = None, margin: float = 1.6, crop_size: int = 256,
+                 with_pose: bool = True):
         try:
             import mediapipe as mp
             from mediapipe.tasks.python import BaseOptions, vision
@@ -134,8 +135,11 @@ class MediaPipeLandmarker:
             base_options=BaseOptions(model_asset_path=str(ensure_model("mediapipe", model_path))),
             running_mode=vision.RunningMode.IMAGE, num_faces=1,
             min_face_detection_confidence=0.3, min_face_presence_confidence=0.3,
+            output_facial_transformation_matrixes=with_pose,
         )
         self._lm = vision.FaceLandmarker.create_from_options(opts)
+        #: head pose of the last call, from MediaPipe's own fit of its canonical 3D face (or None)
+        self.last_pose = None
 
     def __call__(self, img: np.ndarray, face: Face) -> np.ndarray | None:
         cv2 = self._cv2
@@ -148,8 +152,13 @@ class MediaPipeLandmarker:
             crop = cv2.resize(crop, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
         rgb = np.ascontiguousarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
         res = self._lm.detect(self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=rgb))
+        self.last_pose = None
         if not res.face_landmarks:
             return None
+        if res.facial_transformation_matrixes:
+            from .headpose import pose_from_mediapipe_matrix
+
+            self.last_pose = pose_from_mediapipe_matrix(res.facial_transformation_matrixes[0])
         ch, cw = crop.shape[:2]
         pts = np.array([[p.x * cw, p.y * ch] for p in res.face_landmarks[0]])
         return mp_to_68(pts) / s + np.array([x0, y0])
@@ -160,7 +169,8 @@ class MediaPipeLandmarker:
 
 def make_landmarker(name: str = "mediapipe", **kw) -> Landmarker:
     if name == "mediapipe":
-        return MediaPipeLandmarker(**{k: v for k, v in kw.items() if k in ("model_path", "margin", "crop_size")})
+        return MediaPipeLandmarker(**{k: v for k, v in kw.items() if k in ("model_path", "margin", "crop_size",
+                                                                           "with_pose")})
     if name == "lbf":
         return LBFLandmarker(**{k: v for k, v in kw.items() if k in ("model_path", "box_scale", "box_shift_y")})
     raise ValueError(f"unknown landmark backend {name!r} (use mediapipe or lbf)")

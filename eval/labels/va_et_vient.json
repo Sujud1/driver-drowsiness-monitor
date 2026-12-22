@@ -1,0 +1,19 @@
+{
+ "clip": "va_et_vient",
+ "file": "va_et_vient.webm",
+ "duration": 14.33,
+ "events": [
+  {
+   "type": "blink",
+   "start": 14.18,
+   "end": 14.33
+  }
+ ],
+ "negative_types": [
+  "eyes_closed",
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, frame-by-frame (every 2nd/3rd frame) on eye crops placed from YuNet keypoints - independent of the landmark models under test",
+ "notes": "Gaze moves left/right for 14 s with a steady head (hard negative for look_away: eyes move, head does not). One blink at the very end."
+}

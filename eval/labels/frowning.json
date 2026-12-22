@@ -1,0 +1,19 @@
+{
+ "clip": "frowning",
+ "file": "frowning.webm",
+ "duration": 2.4,
+ "events": [
+  {
+   "type": "blink",
+   "start": 1.78,
+   "end": 1.9
+  }
+ ],
+ "negative_types": [
+  "eyes_closed",
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, frame-by-frame (every 2nd/3rd frame) on eye crops placed from YuNet keypoints - independent of the landmark models under test",
+ "notes": "Frown with one eye squinted shut (0.33-1.80 s), other eye open: hard negative. Then one blink with both eyes."
+}

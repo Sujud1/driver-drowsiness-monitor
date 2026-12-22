@@ -1,6 +1,15 @@
-"""Head pose (yaw / pitch / roll) from 6 landmarks with ``cv2.solvePnP``.
+"""Head pose (yaw / pitch / roll).
 
-A generic 3D face (millimetres, nose tip at the origin) is fitted to the
+Two estimators, same output and sign convention:
+
+* MediaPipe backend (default): the Face Landmarker's facial transformation
+  matrix, i.e. its own fit of a dense canonical 3D face. Stable for frontal
+  faces and large turns (:func:`pose_from_mediapipe_matrix`).
+* Any backend (used for ``lbf``): ``cv2.solvePnP`` on 6 landmarks, below.
+  With only 6 points a near-frontal face has two almost equally good mirror
+  solutions (yaw ~ +-25 deg), so this is noticeably less stable.
+
+For solvePnP, a generic 3D face (millimetres, nose tip at the origin) is fitted to the
 2D landmarks with an approximate pinhole camera (focal length = image width,
 principal point = image centre, no distortion), which is accurate enough for
 "is the driver looking at the road" decisions.
@@ -43,6 +52,16 @@ class Pose:
     yaw: float
     pitch: float
     roll: float
+
+
+#: MediaPipe's metric space is x right, y up, z towards the viewer; ours is x right, y down, z away.
+_MP_TO_CV = np.diag([1.0, -1.0, -1.0])
+
+
+def pose_from_mediapipe_matrix(matrix) -> Pose:
+    """Pose from a MediaPipe facial transformation matrix (4x4), in this module's convention."""
+    R = np.asarray(matrix, dtype=np.float64)[:3, :3]
+    return euler_from_matrix(_MP_TO_CV @ R @ _MP_TO_CV)
 
 
 def camera_matrix(width: int, height: int) -> np.ndarray:

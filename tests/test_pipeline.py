@@ -95,7 +95,7 @@ def test_looking_away_after_calibration():
     assert res[-1].looking_away and res[-1].state == DriverState.DISTRACTED
     assert res[-1].yaw == pytest.approx(40.0)
     pose.pose = Pose(10.0, 5.0, 0.0)
-    res = feed(fa, 60, t0=6.5)
+    res = feed(fa, 90, t0=6.5)  # look-away ends max_gap after the head is back, then recover_seconds
     assert [e.type for r in res for e in r.events] == ["look_away"]
     assert res[-1].state == DriverState.ALERT
 
@@ -113,8 +113,26 @@ def test_no_face_distracted_and_event():
     res = feed(fa, 75, t0=1.0, pts_fn=lambda i: None)
     assert not res[-1].face and res[-1].state == DriverState.DISTRACTED
     assert pose.resets > 0
-    res = feed(fa, 3, t0=3.6)
+    res = feed(fa, 15, t0=3.6)  # the event closes once the face has been back for > max_gap
     assert [e.type for r in res for e in r.events] == ["no_face"]
+
+
+def test_one_eye_squint_is_not_a_closure():
+    fa, _ = make()
+    feed(fa, 60)
+    res = feed(fa, 60, t0=2.0, pts_fn=lambda i: face68(ear=0.3, ear_left=0.02))  # wink / squint
+    assert not any(r.eyes_closed for r in res)
+    assert res[-1].ear_left == pytest.approx(0.02) and res[-1].ear == pytest.approx(0.3)
+
+
+def test_mean_combine_and_invalid():
+    cfg = Config()
+    cfg.eyes.combine = "mean"
+    fa, _ = make(cfg)
+    assert fa.process_landmarks(0.0, face68(ear=0.3, ear_left=0.1), SHAPE).ear == pytest.approx(0.2)
+    cfg.eyes.combine = "min"
+    with pytest.raises(ValueError):
+        FrameAnalyzer(cfg)
 
 
 def test_fixed_thresholds_when_not_adaptive():
@@ -161,17 +179,63 @@ def test_process_with_stub_models():
 
 
 def test_interval_tracker():
-    it = IntervalTracker("x", min_event=0.5)
-    assert it.update(0.0, True, 3) is None and it.active_for(0.4) == pytest.approx(0.4)
+    it = IntervalTracker("x", min_event=0.5, max_gap=0.3)
+    assert it.update(0.0, True, 3) is None
     it.update(0.2, True, 7)
-    ev = it.update(1.0, False)
-    assert ev.type == "x" and ev.duration == 1.0 and ev.peak == 7
+    assert it.active_for(0.4) == pytest.approx(0.4)  # within max_gap of the last active sample
+    assert it.update(0.4, None) is None  # unknown does not end it
+    it.update(0.45, False)                # short dip does not end it
+    it.update(0.5, True)
+    assert it.active_for(0.6) == pytest.approx(0.6)
+    ev = it.update(1.0, False)            # 0.5 s after the last active sample -> ends at 0.5
+    assert ev.type == "x" and ev.end == pytest.approx(0.5) and ev.peak == 7
+    assert it.active_for(1.0) == 0.0
     it.update(2.0, True)
-    assert it.update(2.2, False) is None  # too short
+    assert it.update(2.4, False) is None  # too short (0 s active)
     assert it.flush(3.0) is None
+    for k in range(9):                    # 4.0 .. 4.8 s, sampled every 0.1 s
+        it.update(4.0 + k / 10, True)
+    ev = it.update(6.0, True)             # active again after a long gap -> previous interval closed
+    assert ev.start == 4.0 and ev.end == pytest.approx(4.8) and it.flush(6.0) is None
 
 
 def test_iou():
     assert _iou((0, 0, 10, 10), (0, 0, 10, 10)) == pytest.approx(1.0)
     assert _iou((0, 0, 10, 10), (20, 20, 5, 5)) == 0.0
     assert _iou((0, 0, 0, 0), (0, 0, 0, 0)) == 0.0
+
+
+def test_pose_from_landmarker_is_used_in_auto_mode():
+    from ddm.detect import Face
+
+    class LM:
+        last_pose = Pose(-50.0, 0.0, 0.0)
+
+        def __call__(self, img, face):
+            return face68()
+
+    est = FakePose()
+    fa = FrameAnalyzer(detector=lambda img: [Face((200, 100, 240, 280), 0.9)], landmarker=LM(), pose_estimator=est)
+    fa.calibrator.offset = (0.0, 0.0)
+    assert fa.process(np.zeros(SHAPE, np.uint8), 0.0).yaw == pytest.approx(-50.0)
+    cfg = Config()
+    cfg.headpose.method = "pnp"
+    fa = FrameAnalyzer(cfg, detector=lambda img: [Face((200, 100, 240, 280), 0.9)], landmarker=LM(), pose_estimator=est)
+    fa.calibrator.offset = (0.0, 0.0)
+    assert fa.process(np.zeros(SHAPE, np.uint8), 0.0).yaw == pytest.approx(0.0)
+    cfg.headpose.method = "nope"
+    with pytest.raises(ValueError):
+        FrameAnalyzer(cfg)
+
+
+def test_face_lost_mid_turn_keeps_look_away():
+    fa, pose = make()
+    feed(fa, 100)
+    pose.pose = Pose(60.0, 0.0, 0.0)
+    feed(fa, 10, t0=4.0)                               # turned 0.33 s
+    feed(fa, 6, t0=4.33, pts_fn=lambda i: None)        # face lost 0.2 s
+    feed(fa, 10, t0=4.53)                              # still turned
+    pose.pose = Pose(0.0, 0.0, 0.0)
+    res = feed(fa, 20, t0=4.87)
+    evs = [e for r in res for e in r.events if e.type == "look_away"]
+    assert len(evs) == 1 and evs[0].duration == pytest.approx(0.83, abs=0.05)

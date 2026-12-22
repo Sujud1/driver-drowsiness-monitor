@@ -134,11 +134,16 @@ class BlinkDetector:
 
     def flush(self, t: float) -> Event | None:
         """Close an event still open at the end of a video."""
-        if self.closed and self._start is not None and t - self._start > self.max_blink:
-            ev = Event("eyes_closed", self._start, t, self._min_ear)
-            self.closed, self._start = False, None
-            return ev
-        return None
+        if not self.closed or self._start is None:
+            return None
+        start, self.closed, self._start = self._start, False, None
+        dur = t - start
+        if dur < self.min_blink:
+            return None
+        if dur <= self.max_blink:
+            self.blinks += 1
+            return Event("blink", start, t, self._min_ear)
+        return Event("eyes_closed", start, t, self._min_ear)
 
 
 class Perclos:

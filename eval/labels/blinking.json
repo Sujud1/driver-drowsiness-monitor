@@ -1,0 +1,94 @@
+{
+ "clip": "blinking",
+ "file": "blinking.webm",
+ "duration": 5.83,
+ "events": [
+  {
+   "type": "blink",
+   "start": 0.0,
+   "end": 0.37
+  },
+  {
+   "type": "blink",
+   "start": 0.52,
+   "end": 0.62
+  },
+  {
+   "type": "blink",
+   "start": 0.92,
+   "end": 1.05
+  },
+  {
+   "type": "blink",
+   "start": 1.25,
+   "end": 1.3
+  },
+  {
+   "type": "blink",
+   "start": 1.92,
+   "end": 2.08
+  },
+  {
+   "type": "blink",
+   "start": 2.25,
+   "end": 2.37
+  },
+  {
+   "type": "blink",
+   "start": 2.58,
+   "end": 2.7
+  },
+  {
+   "type": "blink",
+   "start": 2.98,
+   "end": 3.1
+  },
+  {
+   "type": "blink",
+   "start": 3.25,
+   "end": 3.37
+  },
+  {
+   "type": "blink",
+   "start": 3.58,
+   "end": 3.7
+  },
+  {
+   "type": "blink",
+   "start": 3.78,
+   "end": 3.9
+  },
+  {
+   "type": "blink",
+   "start": 4.05,
+   "end": 4.12
+  },
+  {
+   "type": "blink",
+   "start": 4.25,
+   "end": 4.37
+  },
+  {
+   "type": "blink",
+   "start": 4.58,
+   "end": 4.7
+  },
+  {
+   "type": "blink",
+   "start": 4.85,
+   "end": 4.97
+  },
+  {
+   "type": "blink",
+   "start": 5.18,
+   "end": 5.3
+  }
+ ],
+ "negative_types": [
+  "eyes_closed",
+  "yawn",
+  "look_away"
+ ],
+ "labeller": "manual, frame-by-frame (every 2nd/3rd frame) on eye crops placed from YuNet keypoints - independent of the landmark models under test",
+ "notes": "Repeated voluntary blinks; the first one is already in progress at t=0."
+}

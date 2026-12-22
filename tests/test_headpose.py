@@ -68,3 +68,14 @@ def test_calibrator_disabled():
     cal = PoseCalibrator(enabled=False)
     assert cal.calibrated
     assert cal.update(0.0, Pose(10, 5, 0)).yaw == 10
+
+
+def test_pose_from_mediapipe_matrix():
+    from ddm.headpose import pose_from_mediapipe_matrix
+
+    S = np.diag([1.0, -1.0, -1.0])
+    for yaw, pitch, roll in [(0, 0, 0), (-60, 10, 0), (20, -30, 5)]:
+        M = np.eye(4)
+        M[:3, :3] = S @ rotation_matrix(yaw, pitch, roll) @ S  # MediaPipe axes
+        p = pose_from_mediapipe_matrix(M)
+        assert (p.yaw, p.pitch, p.roll) == pytest.approx((yaw, pitch, roll), abs=1e-6)

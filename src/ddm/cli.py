@@ -63,6 +63,50 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_eval(args) -> int:
+    """Precision / recall per event type on the labelled clips."""
+    from .evaluate import markdown_table, run_eval
+
+    backends = ["mediapipe", "lbf"] if args.landmarks == "both" else [args.landmarks]
+    out = []
+    for b in backends:
+        cfg = load_config(args.config)
+        cfg.landmarks.backend = b
+        rep = run_eval(args.labels, args.clips, cfg, args.tolerance,
+                       progress=None if args.quiet else (lambda m: print("  " + m, file=sys.stderr)))
+        if not rep.per_clip:
+            print("no labelled clips found - run: python scripts/fetch_eval_clips.py", file=sys.stderr)
+            return 2
+        out.append(f"### landmarks = {b} ({len(rep.per_clip)} clips, tolerance {args.tolerance} s)\n\n"
+                   + markdown_table(rep.totals))
+    text = "\n\n".join(out)
+    print(text)
+    if args.write:
+        from pathlib import Path
+
+        Path(args.write).write_text(text + "\n", encoding="utf-8")
+    return 0
+
+
+def cmd_bench(args) -> int:
+    """CPU benchmark: per-stage ms and FPS on a video."""
+    from .evaluate import benchmark, machine_info
+
+    backends = ["mediapipe", "lbf"] if args.landmarks == "both" else [args.landmarks]
+    print(machine_info())
+    print("| landmarks | resolution | detect ms | landmarks ms | logic ms | total ms | FPS |")
+    print("|---|---|---:|---:|---:|---:|---:|")
+    for b in backends:
+        for w in args.width or [None]:
+            cfg = load_config(args.config)
+            cfg.landmarks.backend = b
+            r = benchmark(args.video, cfg, frames=args.frames, width=w)
+            m = r["ms"]
+            print(f"| {b} | {r['resolution']} | {m['detect']:.1f} | {m['landmarks']:.1f} | {m['logic']:.1f} | "
+                  f"{r['ms_total']:.1f} | {r['fps']:.0f} |", flush=True)
+    return 0
+
+
 def cmd_live(args) -> int:
     """Webcam monitor. Frames are only displayed, never written to disk."""
     from ._cv import cv2 as _cv2
@@ -135,6 +179,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-report", action="store_true", help="skip report.html")
     s.add_argument("-q", "--quiet", action="store_true")
     s.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("eval", help="precision/recall per event type on labelled clips")
+    s.add_argument("--labels", default="eval/labels", help="folder with label JSON files")
+    s.add_argument("--clips", default="eval/clips", help="folder with the downloaded clips")
+    s.add_argument("--config", help="TOML file overriding the defaults")
+    s.add_argument("--landmarks", choices=["mediapipe", "lbf", "both"], default="mediapipe")
+    s.add_argument("--tolerance", type=float, default=0.3, help="matching tolerance in seconds (default 0.3)")
+    s.add_argument("--write", help="also write the markdown tables to this file")
+    s.add_argument("-q", "--quiet", action="store_true")
+    s.set_defaults(func=cmd_eval)
+
+    s = sub.add_parser("bench", help="CPU speed benchmark on a video (per-stage ms, FPS)")
+    s.add_argument("video")
+    s.add_argument("--config", help="TOML file overriding the defaults")
+    s.add_argument("--landmarks", choices=["mediapipe", "lbf", "both"], default="both")
+    s.add_argument("--frames", type=int, default=300)
+    s.add_argument("--width", type=int, action="append", help="resize frames to this width (repeatable)")
+    s.set_defaults(func=cmd_bench)
 
     s = sub.add_parser("report", help="rebuild report.html from frames.csv + events.csv in a folder")
     s.add_argument("dir", help="folder written by `ddm run`")
